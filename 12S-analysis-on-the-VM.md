@@ -117,67 +117,83 @@ Type 'q()' to quit R.
 if (!requireNamespace("BiocManager", quietly = TRUE))
     install.packages("BiocManager")
 BiocManager::install("dada2", version = "3.14")
-
-# more installation issues:
-Warning messages:
-1: In .inet_warning(msg) :
-  installation of package ‘jpeg’ had non-zero exit status
-2: In .inet_warning(msg) :
-  installation of package ‘latticeExtra’ had non-zero exit status
-3: In .inet_warning(msg) :
-  installation of package ‘ShortRead’ had non-zero exit status
-4: In .inet_warning(msg) :
-  installation of package ‘dada2’ had non-zero exit status
-
-# the heart of the problem seems to be this:
-** libs
-gcc -m64 -I"/usr/include/R" -DNDEBUG   -I/usr/local/include   -fpic  -O2 -g -pipe -Wall -Werror=format-security -Wp,-D_FORTIFY_SOURCE=2 -Wp,-D_GLIBCXX_ASSERTIONS -fexceptions -fstack-protector-strong -grecord-gcc-switches -specs=/usr/lib/rpm/redhat/redhat-hardened-cc1 -specs=/usr/lib/rpm/redhat/redhat-annobin-cc1 -m64 -mtune=generic -fasynchronous-unwind-tables -fstack-clash-protection -fcf-protection  -c read.c -o read.o
-In file included from read.c:1:
-rjcommon.h:11:10: fatal error: jpeglib.h: No such file or directory
- #include <jpeglib.h>
-          ^~~~~~~~~~~
-compilation terminated.
-```
-Okay. Still fumbling around here.
-
-```
-(cutadaptenv) [diana.baetscher@akc0ss-vu-134 include]$ brew doctor
-Please note that these warnings are just used to help the Homebrew maintainers
-with debugging if you file an issue. If everything you use Homebrew for is
-working fine: please don't worry or file an issue; just ignore this. Thanks!
-
-Warning: "config" scripts exist outside your system or Homebrew directories.
-`./configure` scripts often look for *-config scripts to determine if
-software packages are installed, and which additional flags to use when
-compiling and linking.
-
-Having additional scripts in your path can confuse software installed via
-Homebrew if the config script overrides a system or Homebrew-provided
-script of the same name. We found the following "config" scripts:
-  /home/diana.baetscher/.conda/envs/cutadaptenv/bin/ncursesw6-config
-  /home/diana.baetscher/.conda/envs/cutadaptenv/bin/python3-config
-  /home/diana.baetscher/.conda/envs/cutadaptenv/bin/python3.9-config
-  /opt/anaconda/bin/python3-config
-  /opt/anaconda/bin/python3.9-config
-  /opt/anaconda/bin/ncursesw6-config
-  /opt/anaconda/bin/xml2-config
-  /opt/anaconda/bin/libpng-config
-  /opt/anaconda/bin/libpng16-config
-  /opt/anaconda/bin/pcre2-config
-  /opt/anaconda/bin/krb5-config
-  /opt/anaconda/bin/gsl-config
-  /opt/anaconda/bin/curl-config
-  /opt/anaconda/bin/icu-config
-  /opt/anaconda/bin/freetype-config
-
-Warning: Your Homebrew's prefix is not /home/linuxbrew/.linuxbrew.
-Some of Homebrew's bottles (binary packages) can only be used with the default
-prefix (/home/linuxbrew/.linuxbrew).
-You will encounter build failures with some formulae.
-Please create pull requests instead of asking for help on Homebrew's GitHub,
-Twitter or any other official channels. You are responsible for resolving
-any issues you experience while you are running this
-unsupported configuration.
 ```
 
+
+Okay, so John Miller, who is taking care of my Linux VM, installed libtiff-dev and libjpeg-dev. Maybe now I can get the DADA2 installation to work?
+
+```
+# installing via bioconductor, again...
+The downloaded source packages are in
+        ‘/tmp/RtmpCUMxAH/downloaded_packages’
+Installation paths not writeable, unable to update packages
+  path: /usr/lib64/R/library
+  packages:
+
+# but it appears to have worked! Hurrah!
+> library(dada2)
+Loading required package: Rcpp
+> getwd()
+[1] "/genetics/edna/workdir/amalga"
+> path <- "trimmed"
+> path
+[1] "trimmed"
+> list.files(path)
+   [1] "e00001-A_S1_R1.fastq"            "e00001-A_S1_R2.fastq"
+   [3] "e00001-B_S97_R1.fastq"           "e00001-B_S97_R2.fastq"
+   [5] "e00001-C_S193_R1.fastq"          "e00001-C_S193_R2.fastq"
+   [7] "e00002-A_S2_R1.fastq"            "e00002-A_S2_R2.fastq"
+   [9] "e00002-B_S98_R1.fastq"           "e00002-B_S98_R2.fastq"
+  [11] "e00002-C_S194_R1.fastq"          "e00002-C_S194_R2.fastq"
+  [13] "e00003-A_S3_R1.fastq"            "e00003-A_S3_R2.fastq"
+  [15] "e00003-B_S99_R1.fastq"           "e00003-B_S99_R2.fastq"
+```
+Now we read in the names of the fastq files, and perform some string manipulation to get matched lists of the forward and reverse fastq files.
+
+```
+# Forward and reverse fastq filenames have format: SAMPLENAME-N_SX_R1.fastq and SAMPLENAME-N_SX_R2.fastq
+fnFs <- sort(list.files(path, pattern="_R1.fastq", full.names = TRUE))
+fnRs <- sort(list.files(path, pattern="_R2.fastq", full.names = TRUE))
+# Extract sample names, assuming filenames have format: SAMPLENAME_XXX.fastq
+sample.names <- sapply(strsplit(basename(fnFs), "_"), `[`, 1)
+```
+
+
+## Using the Rstudio server on the Linux VM
+
+access the Rstudio server here:
+```http://161.55.97.134:8787/```
+
+Type in username and pw associated with VM.
+
+Save output to ```/genetics/edna/workdir/amalga/Rmd```
+
+I have both the tidyverse and dada2 installed in R 4.1 whereas I can't seem to get the tidyverse (???) in R 4.2.
+
+This sucks. Around and around we go.
+```
+ERROR: configuration failed for package ‘xml2’
+* removing ‘/home/diana.baetscher/R/x86_64-pc-linux-gnu-library/4.2/xml2’
+ERROR: dependency ‘openssl’ is not available for package ‘ids’
+* removing ‘/home/diana.baetscher/R/x86_64-pc-linux-gnu-library/4.2/ids’
+ERROR: dependency ‘openssl’ is not available for package ‘httr’
+* removing ‘/home/diana.baetscher/R/x86_64-pc-linux-gnu-library/4.2/httr’
+ERROR: dependency ‘httr’ is not available for package ‘gargle’
+* removing ‘/home/diana.baetscher/R/x86_64-pc-linux-gnu-library/4.2/gargle’
+ERROR: dependencies ‘httr’, ‘xml2’ are not available for package ‘rvest’
+* removing ‘/home/diana.baetscher/R/x86_64-pc-linux-gnu-library/4.2/rvest’
+ERROR: dependencies ‘gargle’, ‘httr’ are not available for package ‘googledrive’
+* removing ‘/home/diana.baetscher/R/x86_64-pc-linux-gnu-library/4.2/googledrive’
+ERROR: dependencies ‘gargle’, ‘googledrive’, ‘httr’, ‘ids’ are not available for package ‘googlesheets4’
+* removing ‘/home/diana.baetscher/R/x86_64-pc-linux-gnu-library/4.2/googlesheets4’
+ERROR: dependencies ‘googledrive’, ‘googlesheets4’, ‘httr’, ‘rvest’, ‘xml2’ are not available for package ‘tidyverse’
+* removing ‘/home/diana.baetscher/R/x86_64-pc-linux-gnu-library/4.2/tidyverse’
+
+The downloaded source packages are in
+	‘/tmp/RtmpxTOZTC/downloaded_packages’
+
+
+✔ Package 'tidyverse' successfully installed.
+There were 26 warnings (use warnings() to see them)
+```
 
