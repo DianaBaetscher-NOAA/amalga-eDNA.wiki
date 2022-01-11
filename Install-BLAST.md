@@ -7,15 +7,16 @@ Following installation and set-up instructions from here: https://www.ncbi.nlm.n
 
 Operating in my home directory:
 
-[diana.baetscher@akc0ss-vu-134 ~]$ pwd
-/home/diana.baetscher
+     [diana.baetscher@akc0ss-vu-134 ~]$ pwd
+     /home/diana.baetscher
 
 Add to .bash_profile
-[diana.baetscher@akc0ss-vu-134 ~]$ ls -al
 
-(base) [diana.baetscher@akc0ss-vu-134 ~]$ vi .bash_profile
-# to edit, hit "i"
-# modify .bash_profile and then hit esc, ":wq!" to save the changes
+    [diana.baetscher@akc0ss-vu-134 ~]$ ls -al
+
+    (base) [diana.baetscher@akc0ss-vu-134 ~]$ vi .bash_profile
+    # to edit, hit "i"
+    # modify .bash_profile and then hit esc, ":wq!" to save the changes
 
 ## Test usage with the 12S data output from DADA2
 
