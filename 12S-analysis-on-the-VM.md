@@ -168,32 +168,61 @@ Type in username and pw associated with VM.
 
 Save output to ```/genetics/edna/workdir/amalga/Rmd```
 
-I have both the tidyverse and dada2 installed in R 4.1 whereas I can't seem to get the tidyverse (???) in R 4.2.
 
-This sucks. Around and around we go.
-```
-ERROR: configuration failed for package ‘xml2’
-* removing ‘/home/diana.baetscher/R/x86_64-pc-linux-gnu-library/4.2/xml2’
-ERROR: dependency ‘openssl’ is not available for package ‘ids’
-* removing ‘/home/diana.baetscher/R/x86_64-pc-linux-gnu-library/4.2/ids’
-ERROR: dependency ‘openssl’ is not available for package ‘httr’
-* removing ‘/home/diana.baetscher/R/x86_64-pc-linux-gnu-library/4.2/httr’
-ERROR: dependency ‘httr’ is not available for package ‘gargle’
-* removing ‘/home/diana.baetscher/R/x86_64-pc-linux-gnu-library/4.2/gargle’
-ERROR: dependencies ‘httr’, ‘xml2’ are not available for package ‘rvest’
-* removing ‘/home/diana.baetscher/R/x86_64-pc-linux-gnu-library/4.2/rvest’
-ERROR: dependencies ‘gargle’, ‘httr’ are not available for package ‘googledrive’
-* removing ‘/home/diana.baetscher/R/x86_64-pc-linux-gnu-library/4.2/googledrive’
-ERROR: dependencies ‘gargle’, ‘googledrive’, ‘httr’, ‘ids’ are not available for package ‘googlesheets4’
-* removing ‘/home/diana.baetscher/R/x86_64-pc-linux-gnu-library/4.2/googlesheets4’
-ERROR: dependencies ‘googledrive’, ‘googlesheets4’, ‘httr’, ‘rvest’, ‘xml2’ are not available for package ‘tidyverse’
-* removing ‘/home/diana.baetscher/R/x86_64-pc-linux-gnu-library/4.2/tidyverse’
+### Getting DADA2 output prepared for blast search
 
-The downloaded source packages are in
-	‘/tmp/RtmpxTOZTC/downloaded_packages’
+Now that I installed blastn, I want to test it out using the 12S data that I've run through the DADA2 pipeline.
+
+Some useful info here: https://github.com/benjjneb/dada2/issues/803
+
+Basically, I'm getting the sequences and outputting them into FASTA format. Then I should be able to use that as the input for a blastn search.
+
+To figure out how many cores to use: ```cat /proc/cpuinfo```
+
+My VM has 10 processors, so let's start by using 10 cores for the blast search.
+
+```(base) [diana.baetscher@akc0ss-vu-134 csv_outputs]$ nohup blastn -db nt -query 12S_poolseqs.fasta -perc_identity 96 -qcov_hsp_perc 100 -num_threads 10 –out 12S_pool.out -outfmt "6 qseqid sseqid pident length mismatch gapopen qstart qend sstart send evalue bitscore sscinames staxids"```
+
+For both the pseudo-pooled and regular sequences
+
+```(base) [diana.baetscher@akc0ss-vu-134 csv_outputs]$ nohup blastn -db nt -query 12S_regseqs.fasta -perc_identity 96 -qcov_hsp_perc 100 -num_threads 10 -out 12S_regseqs.out -outfmt "6 qseqid sseqid pident length mismatch gapopen qstart qend sstart send evalue bitscore sscinames staxids"
+nohup: ignoring input and appending output to 'nohup.out'```
 
 
-✔ Package 'tidyverse' successfully installed.
-There were 26 warnings (use warnings() to see them)
-```
+Okay, and then the output from there gets wrangled in R/Rstudio.
+
+I also need the output from DADA2 that connects the sequences back to the samples/read counts.
+
+## Sequence tables
+1. Sequence/sample tables (rows = samples, columns = sequences, values = abundance/read counts)
+2. Export sequences from sequence tables in FASTA format for input to blastn
+
+Then, filter the blast taxonomy output in R before re-merging with sample/abundance information.
+
+
+## Install taxonkit for full taxonomic information
+
+Bec of permission, this needed to be installed under the conda cutadaptenv.
+Instructions here: ```https://bioinf.shenwei.me/taxonkit/usage/```
+
+```(cutadaptenv) [diana.baetscher@akc0ss-vu-134 ~]$ wget ftp://ftp.ncbi.nih.gov/pub/taxonomy/taxdump.tar.gz
+--2022-01-12 11:22:01--  ftp://ftp.ncbi.nih.gov/pub/taxonomy/taxdump.tar.gz
+(cutadaptenv) [diana.baetscher@akc0ss-vu-134 ~]$ tar -zxvf taxdump.tar.gz
+(cutadaptenv) [diana.baetscher@akc0ss-vu-134 ~]$ mkdir -p $HOME/.taxonkit
+(cutadaptenv) [diana.baetscher@akc0ss-vu-134 ~]$ cp names.dmp nodes.dmp delnodes.dmp merged.dmp $HOME/.taxonkit```
+
+I'm interested in lineage, but also potentially in lowest common ancestor (lca)
+
+For lineage, follow this example and then modify accordingly based on blast output
+
+``` # taxids are in 3rd field in a 4-columns tab-delimited file,
+    # for $5, where 5 = 4 + 1.
+    $ cat input.txt \
+        | taxonkit lineage -c -i 3 \
+        | csvtk filter2 -H -t -f '$5>0' \
+        | csvtk -H -t cut -f -3```
+
+```[diana.baetscher@akc0ss-vu-134 ~]$ cat 12S_regseqs.out | taxonkit lineage -c -i 14 > 12S_regseqs_tax.out```
+
+Read that file into the Rstudio project for filtering!
 
