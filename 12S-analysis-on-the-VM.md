@@ -189,7 +189,9 @@ My VM has 10 processors, so let's start by using 10 cores for the blast search.
 
 # and then for the regular sequences
 
-(base) [diana.baetscher@akc0ss-vu-134 csv_outputs]$ nohup blastn -db nt -query 12S_regseqs.fasta -perc_identity 96 -qcov_hsp_perc 100 -num_threads 10 -out 12S_regseqs.out -outfmt "6 qseqid sseqid pident length mismatch gapopen qstart qend sstart send evalue bitscore sscinames staxids"```
+(base) [diana.baetscher@akc0ss-vu-134 csv_outputs]$ nohup blastn -db nt -query 12S_regseqs.fasta -perc_identity 96 -qcov_hsp_perc 100 -num_threads 10 -out 12S_regseqs.out -outfmt "6 qseqid sseqid pident length mismatch gapopen qstart qend sstart send evalue bitscore sscinames staxids"
+
+```
 
 
 Okay, and then the output from there gets wrangled in R/Rstudio.
@@ -206,13 +208,15 @@ Then, filter the blast taxonomy output in R before re-merging with sample/abunda
 ## Install taxonkit for full taxonomic information
 
 Bec of permission, this needed to be installed under the conda cutadaptenv.
+
 Instructions here: ```https://bioinf.shenwei.me/taxonkit/usage/```
 
 ```(cutadaptenv) [diana.baetscher@akc0ss-vu-134 ~]$ wget ftp://ftp.ncbi.nih.gov/pub/taxonomy/taxdump.tar.gz
 --2022-01-12 11:22:01--  ftp://ftp.ncbi.nih.gov/pub/taxonomy/taxdump.tar.gz
 (cutadaptenv) [diana.baetscher@akc0ss-vu-134 ~]$ tar -zxvf taxdump.tar.gz
 (cutadaptenv) [diana.baetscher@akc0ss-vu-134 ~]$ mkdir -p $HOME/.taxonkit
-(cutadaptenv) [diana.baetscher@akc0ss-vu-134 ~]$ cp names.dmp nodes.dmp delnodes.dmp merged.dmp $HOME/.taxonkit```
+(cutadaptenv) [diana.baetscher@akc0ss-vu-134 ~]$ cp names.dmp nodes.dmp delnodes.dmp merged.dmp $HOME/.taxonkit
+```
 
 I'm interested in lineage, but also potentially in lowest common ancestor (lca)
 
@@ -234,16 +238,18 @@ Assuming that one is operating on a system where all of the software programs ar
 ### DADA2 - quality filter, error correction, output sequence table and FASTA
 
 ### BLAST - taxonomy
+
 Some notes:
 * use ```nohup``` to avoid killing the process if your computer loses its connection to the VM or goes to sleep.
 * modify the ```-perc_identity``` if you're interested in less stringent matches (<96%)
 * the ```-qcov_hsp_perc``` sets the % of the sequence that must be available to match. Because this amplicon is only ~106 bp, asking for 100% query coverage seems appropriate.
 
-(base) [diana.baetscher@akc0ss-vu-134 csv_outputs]$ nohup blastn -db nt -query 12S_poolseqs.fasta -perc_identity 96 -qcov_hsp_perc 100 -num_threads 10 –out 12S_pool.out -outfmt "6 qseqid sseqid pident length mismatch gapopen qstart qend sstart send evalue bitscore sscinames staxids"
+```(base) [diana.baetscher@akc0ss-vu-134 csv_outputs]$ nohup blastn -db nt -query 12S_poolseqs.fasta -perc_identity 96 -qcov_hsp_perc 100 -num_threads 10 –out 12S_pool.out -outfmt "6 qseqid sseqid pident length mismatch gapopen qstart qend sstart send evalue bitscore sscinames staxids"```
 
 ### Taxonomic lineage - taxonkit
 
 To use this, you need to know which column in your BLAST output file contains the staxid (species tax id number). If using the syntax above, column 14 contains this info.
+
 ```[diana.baetscher@akc0ss-vu-134 ~]$ cat 12S_regseqs.out | taxonkit lineage -c -i 14 > 12S_regseqs_tax.out```
 
 
