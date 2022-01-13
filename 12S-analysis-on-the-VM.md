@@ -181,12 +181,15 @@ To figure out how many cores to use: ```cat /proc/cpuinfo```
 
 My VM has 10 processors, so let's start by using 10 cores for the blast search.
 
-```(base) [diana.baetscher@akc0ss-vu-134 csv_outputs]$ nohup blastn -db nt -query 12S_poolseqs.fasta -perc_identity 96 -qcov_hsp_perc 100 -num_threads 10 –out 12S_pool.out -outfmt "6 qseqid sseqid pident length mismatch gapopen qstart qend sstart send evalue bitscore sscinames staxids"```
+### BLAST search
 
-For both the pseudo-pooled and regular sequences
+```
+# beginning with the pooled sequences:
+(base) [diana.baetscher@akc0ss-vu-134 csv_outputs]$ nohup blastn -db nt -query 12S_poolseqs.fasta -perc_identity 96 -qcov_hsp_perc 100 -num_threads 10 –out 12S_pool.out -outfmt "6 qseqid sseqid pident length mismatch gapopen qstart qend sstart send evalue bitscore sscinames staxids"
 
-```(base) [diana.baetscher@akc0ss-vu-134 csv_outputs]$ nohup blastn -db nt -query 12S_regseqs.fasta -perc_identity 96 -qcov_hsp_perc 100 -num_threads 10 -out 12S_regseqs.out -outfmt "6 qseqid sseqid pident length mismatch gapopen qstart qend sstart send evalue bitscore sscinames staxids"
-nohup: ignoring input and appending output to 'nohup.out'```
+# and then for the regular sequences
+
+(base) [diana.baetscher@akc0ss-vu-134 csv_outputs]$ nohup blastn -db nt -query 12S_regseqs.fasta -perc_identity 96 -qcov_hsp_perc 100 -num_threads 10 -out 12S_regseqs.out -outfmt "6 qseqid sseqid pident length mismatch gapopen qstart qend sstart send evalue bitscore sscinames staxids"```
 
 
 Okay, and then the output from there gets wrangled in R/Rstudio.
@@ -213,16 +216,39 @@ Instructions here: ```https://bioinf.shenwei.me/taxonkit/usage/```
 
 I'm interested in lineage, but also potentially in lowest common ancestor (lca)
 
-For lineage, follow this example and then modify accordingly based on blast output
-
-``` # taxids are in 3rd field in a 4-columns tab-delimited file,
-    # for $5, where 5 = 4 + 1.
-    $ cat input.txt \
-        | taxonkit lineage -c -i 3 \
-        | csvtk filter2 -H -t -f '$5>0' \
-        | csvtk -H -t cut -f -3```
+For lineage using taxonkit, follow this example and then modify accordingly based on blast output
 
 ```[diana.baetscher@akc0ss-vu-134 ~]$ cat 12S_regseqs.out | taxonkit lineage -c -i 14 > 12S_regseqs_tax.out```
 
+```cat 12S_pool.out | taxonkit lineage -c -i 14 > 12S_pool_tax.out```
+
 Read that file into the Rstudio project for filtering!
 
+
+## General workflow
+
+Assuming that one is operating on a system where all of the software programs are installed (like the NOAA eDNA VM), here's the general workflow for processing raw fastq files from the MiSeq.
+
+### Cutadapt
+
+### DADA2 - quality filter, error correction, output sequence table and FASTA
+
+### BLAST - taxonomy
+Some notes:
+* use ```nohup``` to avoid killing the process if your computer loses its connection to the VM or goes to sleep.
+* modify the ```-perc_identity``` if you're interested in less stringent matches (<96%)
+* the ```-qcov_hsp_perc``` sets the % of the sequence that must be available to match. Because this amplicon is only ~106 bp, asking for 100% query coverage seems appropriate.
+
+(base) [diana.baetscher@akc0ss-vu-134 csv_outputs]$ nohup blastn -db nt -query 12S_poolseqs.fasta -perc_identity 96 -qcov_hsp_perc 100 -num_threads 10 –out 12S_pool.out -outfmt "6 qseqid sseqid pident length mismatch gapopen qstart qend sstart send evalue bitscore sscinames staxids"
+
+### Taxonomic lineage - taxonkit
+
+To use this, you need to know which column in your BLAST output file contains the staxid (species tax id number). If using the syntax above, column 14 contains this info.
+```[diana.baetscher@akc0ss-vu-134 ~]$ cat 12S_regseqs.out | taxonkit lineage -c -i 14 > 12S_regseqs_tax.out```
+
+
+### Wrangling in R
+
+1. Taxonomy
+
+2. Sample/read count table
