@@ -252,6 +252,11 @@ To use this, you need to know which column in your BLAST output file contains th
 
 ```[diana.baetscher@akc0ss-vu-134 ~]$ cat 12S_regseqs.out | taxonkit lineage -c -i 14 > 12S_regseqs_tax.out```
 
+UPDATE: the taxonomy is a little too-involved and would be better abbreviated. I'll use the taxonkit reformat call to modify the full lineage into the standard k;p;c;o;f;g;s
+
+```[diana.baetscher@akc0ss-vu-134 blast_outputs]$ taxonkit reformat 12S_regseqs_tax.out -i 16 > 12S_regseqs_taxlineage.txt```
+
+That gives me more than I need to carry around, but at least everything I want is there. The taxonomy that is useful is in the 17th column.
 
 ### Wrangling in R
 
