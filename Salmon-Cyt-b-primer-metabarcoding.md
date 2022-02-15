@@ -80,3 +80,24 @@ access the Rstudio server here: ```http://161.55.97.134:8787/```
 Type in username and pw associated with VM.
 
 Save output to ```/genetics/edna/workdir/amalga/Rmd```
+
+
+## BLAST
+
+```nohup blastn -db nt -query CytB_ASV_seqtab_nochim.csv -perc_identity 96 -qcov_hsp_perc 100 -num_threads 10 -out ../blast_outputs/CytB_pool.out -outfmt "6 qseqid sseqid pident length mismatch gapopen qstart qend sstart send evalue bitscore sscinames staxids"```
+
+## Taxonkit
+
+```
+# activate conda env
+conda activate cutadaptenv
+
+# run taxonkit
+cat CytB_pool.out | taxonkit lineage -c -i 14 > CytB_tax.out
+
+# and then limit the number of lineage names
+taxonkit reformat CytB_tax.out -i 16 > CytB_96perc_taxlineage.txt
+
+```
+The output includes BOTH the full lineage (column 16) and the shortened lineage (column 17).
+
