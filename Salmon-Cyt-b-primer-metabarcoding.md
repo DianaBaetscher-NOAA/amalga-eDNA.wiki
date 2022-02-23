@@ -90,13 +90,12 @@ Save output to ```/genetics/edna/workdir/amalga/Rmd```
 
 ```
 # activate conda env
-conda activate cutadaptenv
-
 # run taxonkit
-cat CytB_pool.out | taxonkit lineage -c -i 14 > CytB_tax.out
-
 # and then limit the number of lineage names
-taxonkit reformat CytB_tax.out -i 16 > CytB_96perc_taxlineage.txt
+
+[diana.baetscher@akc0ss-vu-134 csv_outputs]$ conda activate cutadaptenv
+(cutadaptenv) [diana.baetscher@akc0ss-vu-134 csv_outputs]$ cat CytBblast.out | taxonkit lineage -c -i 14 > CytB_taxonomy.out
+(cutadaptenv) [diana.baetscher@akc0ss-vu-134 csv_outputs]$ taxonkit reformat CytB_taxonomy.out -i 16 > CytB_96perc_taxlineageV2.txt
 
 ```
 The output includes BOTH the full lineage (column 16) and the shortened lineage (column 17).
