@@ -61,3 +61,35 @@ access the Rstudio server here:
 `http://161.55.97.134:8787/`
 
 Analyze cyt B data and 12S data separately in the same R project.
+
+### Blastn search
+
+    # beginning with the 12S pooled sequences:
+    (base) [diana.baetscher@akc0ss-vu-134 csv_outputs]$ nohup blastn -db nt -query Amalga2022_12S_ASV_regseqtab_nochimDerep.csv -perc_identity 96 -qcov_hsp_perc 100 -num_threads 10 -out Amalga2022_12S_blastn.out -outfmt "6 qseqid sseqid pident length mismatch gapopen qstart qend sstart send evalue bitscore sscinames staxids"
+
+    # and then cyt B sequences:
+    (base) [diana.baetscher@akc0ss-vu-134 csv_outputs]$ nohup blastn -db nt -query Amalga2022_CytBUniqueSeqs.fasta -perc_identity 96 -qcov_hsp_perc 100 -num_threads 10 -out Amalga2022_CytB_blastn.out -outfmt "6 qseqid sseqid pident length mismatch gapopen qstart qend sstart send evalue bitscore sscinames staxids"
+
+
+### Taxonkit
+
+    # activate conda env
+    # run taxonkit
+    # and then limit the number of lineage names
+
+    # Cyt B
+    [diana.baetscher@akc0ss-vu-134 csv_outputs]$ conda activate cutadaptenv
+    (cutadaptenv) [diana.baetscher@akc0ss-vu-134 csv_outputs]$ cat Amalga2022_CytB_blastn.out | taxonkit lineage -c -i 14 > Amalga2022_CytB_taxonomy.out
+    (cutadaptenv) [diana.baetscher@akc0ss-vu-134 csv_outputs]$ taxonkit reformat Amalga2022_CytB_taxonomy.out -i 16 > Amagla2022_CytB_96perc_taxlineage.txt
+
+    # 12S
+    (cutadaptenv) [diana.baetscher@akc0ss-vu-134 csv_outputs]$ cat Amalga2022_12S_blastn.out | taxonkit lineage -c -i 14 > Amalga2022_12S_taxonomy.out
+    (cutadaptenv) [diana.baetscher@akc0ss-vu-134 csv_outputs]$ taxonkit reformat Amalga2022_12S_taxonomy.out -i 16 > Amagla2022_12S_96perc_taxlineage.txt
+
+
+Output from that:
+
+    taxid 2978582 not found 
+    # worth checking in blast to make sure we're not missing a key species
+
+Now switch to the R project for taxonomic filtering and assignment.
