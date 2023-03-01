@@ -42,19 +42,18 @@ Same MiSeq run as the 12S test data.
 
 Rawdata on the NOAA eDNA VM here: /genetics/edna/rawdata/20230201_Amalga/cytB/
 
-   # set DATA= to the directory with the rawdata files
+    # set DATA= to the directory with the rawdata files
     DATA=/genetics/edna/rawdata/20230201_Amalga/cytB
 
-   # below, the first set of () creates an array, containing n elements of the desired trimmed and unique names
+    # below, the first set of () creates an array, containing n elements of the desired trimmed and unique names
 NAMELIST=$(ls ${DATA} | sed 's/e*_L001.*//' | uniq)
 echo "${NAMELIST}"
 
-   # this provides the "basename" for the files, each of which has a read 1 and read 2
+    # this provides the "basename" for the files, each of which has a read 1 and read 2
 
-   # Iterate over all elements in the above array
-for i in ${NAMELIST}; do
-cutadapt --discard-untrimmed -g CTTCTCACTATAATRAC -G GTGAARGVCGAAAAATCG -o cytb_trimmed/${i}_R1.fastq.gz -p cytb_trimmed/${i}_R2.fastq.gz "$DATA/${i}_L001_R1_001.fastq.gz" "$DATA/${i}_L001_R2_001.fastq.gz";
-done
+    # Iterate over all elements in the above array
+    for i in ${NAMELIST}; do 
+    cutadapt --discard-untrimmed -g CTTCTCACTATAATRAC -G GTGAARGVCGAAAAATCG -o cytb_trimmed/${i}_R1.fastq.gz -p cytb_trimmed/${i}_R2.fastq.gz "$DATA/${i}_L001_R1_001.fastq.gz" "$DATA/${i}_L001_R2_001.fastq.gz"; done
 
 ### DADA2 analysis in R
 
