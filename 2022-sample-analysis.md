@@ -65,7 +65,7 @@ Analyze cyt B data and 12S data separately in the same R project.
 ### Blastn search
 
     # beginning with the 12S pooled sequences:
-    (base) [diana.baetscher@akc0ss-vu-134 csv_outputs]$ nohup blastn -db nt -query Amalga2022_12S_ASV_regseqtab_nochimDerep.csv -perc_identity 96 -qcov_hsp_perc 100 -num_threads 10 -out Amalga2022_12S_blastn.out -outfmt "6 qseqid sseqid pident length mismatch gapopen qstart qend sstart send evalue bitscore sscinames staxids"
+    (base) [diana.baetscher@akc0ss-vu-134 csv_outputs]$ nohup blastn -db nt -query Amalga2022_12S_UniqueSeqs.fasta -perc_identity 96 -qcov_hsp_perc 100 -num_threads 10 -out Amalga2022_12S_blastn.out -outfmt "6 qseqid sseqid pident length mismatch gapopen qstart qend sstart send evalue bitscore sscinames staxids"
 
     # and then cyt B sequences:
     (base) [diana.baetscher@akc0ss-vu-134 csv_outputs]$ nohup blastn -db nt -query Amalga2022_CytBUniqueSeqs.fasta -perc_identity 96 -qcov_hsp_perc 100 -num_threads 10 -out Amalga2022_CytB_blastn.out -outfmt "6 qseqid sseqid pident length mismatch gapopen qstart qend sstart send evalue bitscore sscinames staxids"
@@ -89,7 +89,10 @@ Analyze cyt B data and 12S data separately in the same R project.
 
 Output from that:
 
-    taxid 2978582 not found 
+    19:14:47.919 [WARN] taxid 2910012 not found
+    19:14:47.922 [WARN] taxid 2978582 not found
+    19:14:47.922 [WARN] taxid 2978582 not found
+    19:14:47.891 [WARN] taxid 2905919 was deleted
     # worth checking in blast to make sure we're not missing a key species
 
 Now switch to the R project for taxonomic filtering and assignment.
