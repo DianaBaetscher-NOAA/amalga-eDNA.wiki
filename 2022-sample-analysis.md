@@ -4,10 +4,10 @@ I sequenced these libraries across multiple runs, often in combination with othe
 
 The data are:
 
-20230330_YukChum_Amalga (12S)
-20230313_Amalga_GOAgadid (cyt B)
-20230310_Amalga_BottomTrawl (cyt B)
-20230201_Amalga12S_cytB_test (300-cycle kit)
+* 20230330_YukChum_Amalga (12S)
+* 20230313_Amalga_GOAgadid (cyt B)
+* 20230310_Amalga_BottomTrawl (cyt B)
+* 20230201_Amalga12S_cytB_test (300-cycle kit)
 
 
 
