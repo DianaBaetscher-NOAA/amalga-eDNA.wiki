@@ -1,4 +1,17 @@
-4 February 2023
+## Overview
+
+I sequenced these libraries across multiple runs, often in combination with other libraries.
+
+The data are:
+
+20230330_YukChum_Amalga (12S)
+20230313_Amalga_GOAgadid (cyt B)
+20230310_Amalga_BottomTrawl (cyt B)
+20230201_Amalga12S_cytB_test (300-cycle kit)
+
+
+
+### 4 February 2023
 
 Test libraries to see how the initial data look from the 12S and cytB libraries prepared by Meredith.
 
@@ -96,3 +109,10 @@ Output from that:
     # worth checking in blast to make sure we're not missing a key species
 
 Now switch to the R project for taxonomic filtering and assignment.
+
+
+### Generate full datasets for the Cyt B and 12S markers, separately
+
+Cyt B data are here:
+```/genetics/edna/rawdata/2023_AmalgaCytB```
+
